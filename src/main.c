@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "string.h"
-//#include "color.h"
+ //#include "color.h"
 #define LCD_WIDTH_PX 384
 #define LCD_HEIGHT_PX 216 
 
@@ -33,32 +33,32 @@ color_t* VRAM_ADDR = (color_t*)0xAC000000;
 // 0xA8000000 For cg-10/20
 // 0xAC000000 For cg-50
 
-void VRAM_XORSprite(const color_t* data, int x, int y, int width, int height) {
-   color_t* VRAM = VRAM_ADDR;
-   VRAM += (LCD_WIDTH_PX*y + x);
-   short i, j;
-   for(j=y; j<y+height; j++) {
-      for(i=x; i<x+width;  i++) {
-         *(VRAM++) ^= *(data++);
-      }
-      VRAM += (LCD_WIDTH_PX-width);
-   }
+void VRAM_XORSprite(const color_t* data, int x, int y, int width, int height){
+  color_t* VRAM = VRAM_ADDR;
+  VRAM += (LCD_WIDTH_PX * y + x);
+  short i, j;
+  for(j = y; j < y + height; j++){
+    for(i = x; i < x + width; i++){
+      *(VRAM++) ^= *(data++);
+    }
+    VRAM += (LCD_WIDTH_PX - width);
+  }
 }
 
-void VRAM_XORSprite_Char(const char* data, int x, int y, int width, int height) { VRAM_XORSprite((const color_t *)data, x, y, width, height); }
+void VRAM_XORSprite_Char(const char* data, int x, int y, int width, int height){ VRAM_XORSprite((const color_t*)data, x, y, width, height); }
 
-void VRAM_CopySprite(const color_t* data, int x, int y, int width, int height) {
-	color_t* VRAM = VRAM_ADDR;
-	VRAM += (LCD_WIDTH_PX*y + x);
-	short j;
-	for(j=y; j<y+height; j++) {
-		memcpy(VRAM,data,2*width);
-		VRAM +=LCD_WIDTH_PX;
-		data += width;
-	}
+void VRAM_CopySprite(const color_t* data, int x, int y, int width, int height){
+  color_t* VRAM = VRAM_ADDR;
+  VRAM += (LCD_WIDTH_PX * y + x);
+  short j;
+  for(j = y; j < y + height; j++){
+    memcpy(VRAM, data, 2 * width);
+    VRAM += LCD_WIDTH_PX;
+    data += width;
+  }
 }
 
-void VRAM_CopySprite_Char(const char* data, int x, int y, int width, int height) { VRAM_CopySprite((const color_t *)data, x, y, width, height); }
+void VRAM_CopySprite_Char(const char* data, int x, int y, int width, int height){ VRAM_CopySprite((const color_t*)data, x, y, width, height); }
 // vars
 int key; // Keyboard memory
 int board[4][4] = { // x and y are swaped
@@ -68,8 +68,8 @@ int board[4][4] = { // x and y are swaped
   {0, 0, 0, 0}
 };
 int score = 0;
-const color_t tileColor[12] = {0xef3b,0xef19,0xf58f,0xf4ac,0xf3eb,0xf2e7,0xee6e,0xee6c,0xee4a,0xee27,0xee05,0x39c6};
-const color_t textColor[12] = {0x5aca,0x5aca,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe};
+const color_t tileColor[12] = { 0xef3b,0xef19,0xf58f,0xf4ac,0xf3eb,0xf2e7,0xee6e,0xee6c,0xee4a,0xee27,0xee05,0x39c6 };
+const color_t textColor[12] = { 0x5aca,0x5aca,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe,0xffbe };
 
 // Sprites
 const color_t logo[9280] = {
@@ -134,44 +134,44 @@ const color_t logo[9280] = {
 };
 
 // Custom function
-void fillArea(unsigned x,unsigned y,unsigned w,unsigned h,unsigned short col){
-	unsigned short*s=(unsigned short*)0xAC000000;
-	s+=(y*384)+x;
-	while(h--){
-		unsigned w2=w;
-		while(w2--)
-			*s++=col;
-		s+=384-w;
-	}
+void fillArea(unsigned x, unsigned y, unsigned w, unsigned h, unsigned short col){
+  unsigned short* s = (unsigned short*)0xAC000000;
+  s += (y * 384) + x;
+  while(h--){
+    unsigned w2 = w;
+    while(w2--)
+      *s++ = col;
+    s += 384 - w;
+  }
 }
 
-void createTile(int x, int y, unsigned short col, int val, unsigned short colf) {
-  fillArea(1+x, 0+y, 34, 36, col);
-  fillArea(0+x, 1+y, 36, 34, col);
+void createTile(int x, int y, unsigned short col, int val, unsigned short colf){
+  fillArea(1 + x, 0 + y, 34, 36, col);
+  fillArea(0 + x, 1 + y, 36, 34, col);
 
   // Only write number in tile if it isn't 0
-  if (val != 0) {
+  if(val != 0){
     char buffer[20];
     itoa(val, buffer);
     // Store values in int
     // Number are 12px wide
     int i;
     for(i = 0; buffer[i] != '\0'; ++i); // Get length of string
-    int xa = x+18-(6*i); // Calculate the position of the string
-    int ya = y-13;
+    int xa = x + 18 - (6 * i); // Calculate the position of the string
+    int ya = y - 13;
     // Use a smaler font
     PrintMini(&xa, &ya, buffer, 0x02, 0xffffffff, 0, 0, colf, col, 1, 0);
   }
 }
 
-int emptySpotsOnBoard() {
+int emptySpotsOnBoard(){
   int xTile = 0;
   int yTile = 0;
   int empty = 0;
   // Loop For checking each hole
-  while (xTile != 4) {
-    while (yTile != 4) {
-      if (board[yTile][xTile] == 0) {
+  while(xTile != 4){
+    while(yTile != 4){
+      if(board[yTile][xTile] == 0){
         empty = empty + 1;
       }
       yTile = yTile + 1;
@@ -183,7 +183,7 @@ int emptySpotsOnBoard() {
   return empty;
 }
 
-void drawBackground() {
+void drawBackground(){
   Bdisp_Fill_VRAM((int)0xe6fa, 3); // Fill the screen
   DrawFrame((int)0xe6fa); // Fill the border
   // Create inner area
@@ -197,8 +197,8 @@ void drawBackground() {
   int xHole = 0;
   int yHole = 0;
   // Loop for creating each hole
-  while (xHole != 4) {
-    while (yHole != 4) {
+  while(xHole != 4){
+    while(yHole != 4){
       createTile(21 + (46 * xHole), 21 + (46 * yHole), 0xb512, 0, 0);
       yHole = yHole + 1;
     }
@@ -224,68 +224,70 @@ void drawBackground() {
   Bdisp_PutDisp_DD(); // Update Screen
 }
 
-void updateScore() {
+void updateScore(){
   char buffer[20];
   itoa(score, buffer);
   // Store values in int
   // Number are 12px wide
   int i;
   for(i = 0; buffer[i] != '\0'; ++i); // Get length of string
-  int xa = 290-(6*i);
+  int xa = 290 - (6 * i);
   int ya = 100;
   PrintMini(&xa, &ya, buffer, 0x00, 0xffffffff, 0, 0, 0xffff, 0x9c4f, 1, 0);
 }
 
-int tileValueToColor(int val) {
-  switch (val) {
-    case 2:
-      return 0;
-      break;
-    case 4:
-      return 1;
-      break;
-    case 8:
-      return 2;
-      break;
-    case 16:
-      return 3;
-      break;
-    case 32:
-      return 4;
-      break;
-    case 64:
-      return 5;
-      break;
-    case 128:
-      return 6;
-      break;
-    case 256:
-      return 7;
-      break;
-    case 512:
-      return 8;
-      break;
-    case 1024:
-      return 9;
-      break;
-    case 2048:
-      return 10;
-      break;
-    default:
-      return 11;
-      break;
+int tileValueToColor(int val){
+  switch(val){
+  case 2:
+    return 0;
+    break;
+  case 4:
+    return 1;
+    break;
+  case 8:
+    return 2;
+    break;
+  case 16:
+    return 3;
+    break;
+  case 32:
+    return 4;
+    break;
+  case 64:
+    return 5;
+    break;
+  case 128:
+    return 6;
+    break;
+  case 256:
+    return 7;
+    break;
+  case 512:
+    return 8;
+    break;
+  case 1024:
+    return 9;
+    break;
+  case 2048:
+    return 10;
+    break;
+  default:
+    return 11;
+    break;
   }
 }
 
-void drawBoard() {
+void drawBoard(){
+  fillArea(12, 12, 192, 192, 0x9c4f);
+
   int xTile = 0;
   int yTile = 0;
   // Loop for creating each hole
-  while (xTile != 4) {
-    while (yTile != 4) {
-      if (board[yTile][xTile] != 0) {
+  while(xTile != 4){
+    while(yTile != 4){
+      if(board[yTile][xTile] != 0){
         createTile(21 + (46 * xTile), 21 + (46 * yTile), tileColor[tileValueToColor(board[yTile][xTile])], board[yTile][xTile], textColor[tileValueToColor(board[yTile][xTile])]);
-      } else {
+      } else{
         createTile(21 + (46 * xTile), 21 + (46 * yTile), 0xb512, 0, 0);
       }
       yTile = yTile + 1;
@@ -295,7 +297,7 @@ void drawBoard() {
   }
 }
 
-void createRandomTile() {
+void createRandomTile(){
   int done = 0;
 
   // if (emptySpotsOnBoard() == 0) {
@@ -303,25 +305,26 @@ void createRandomTile() {
   //   return 1;
   // }
 
-  while (!done) {
+  while(!done){
     // Create random spot and calue
-    int x = (int)((float)rand()*4/(32768+1));
-    int y = (int)((float)rand()*4/(32768+1));
-    int v = (int)((float)rand()*10/(32768+1));
+    int x = (int)((float)rand() * 4 / (32768 + 1));
+    int y = (int)((float)rand() * 4 / (32768 + 1));
+    int v = (int)((float)rand() * 10 / (32768 + 1));
 
     // Check if spot is empty
-    if (board[y][x] == 0) {
-      if (v == 0) {
+    if(board[y][x] == 0){
+      if(v == 0){
         board[y][x] = 4;
-      } else {
+      } else{
         board[y][x] = 2;
       }
 
       done = 1;
     }
-  }}
+  }
+}
 
-void slideTile(int p) {
+void slideTile(int p){
   // Movement vars
   int a = 0;
   int b = 0;
@@ -330,28 +333,28 @@ void slideTile(int p) {
   int startX = 0;
   int startY = 0;
   int moved = 0;
-    // Set correct move vars
-  if (p == 0) {
+  // Set correct move vars
+  if(p == 0){
     startY = 0;
     startX = 0;
     a = -1;
     dx = 1;
     dy = 1;
-  } else if (p == 1) {
+  } else if(p == 1){
     startY = 3;
     startX = 0;
     a = 1;
     dx = 1;
     dy = -1;
 
-  } else if (p == 2) {
+  } else if(p == 2){
     startX = 0;
     startY = 0;
     b = -1;
     dx = 1;
     dy = 1;
 
-  } else if (p == 3) {
+  } else if(p == 3){
     startX = 3;
     startY = 0;
     b = 1;
@@ -365,11 +368,11 @@ void slideTile(int p) {
     xTile = startX;
     yTile = startY;
     for(int i = 0; i < 4; i++){
-      for(int j = 0; j < 4; j ++){
-        if ((board[yTile+a][xTile+b] == 0) && (yTile + a >= 0 && yTile + a <= 3 && xTile + b >= 0 && xTile +b <= 3) && board[yTile][xTile] > 0) {
-              board[yTile+a][xTile+b] = board[yTile][xTile];
-              board[yTile][xTile] = 0;
-              moved = 1;
+      for(int j = 0; j < 4; j++){
+        if((board[yTile + a][xTile + b] == 0) && (yTile + a >= 0 && yTile + a <= 3 && xTile + b >= 0 && xTile + b <= 3) && board[yTile][xTile] > 0){
+          board[yTile + a][xTile + b] = board[yTile][xTile];
+          board[yTile][xTile] = 0;
+          moved = 1;
         }
         yTile = yTile + dy;
       }
@@ -379,15 +382,15 @@ void slideTile(int p) {
   }
   xTile = startX;
   yTile = startY;
-  for (int i = 0; i < 4; i ++) {
-    for (int j = 0; j < 4; j ++) {
-      if (yTile + a >= 0 && yTile + a <= 3 && xTile + b >= 0 && xTile +b <= 3 && board[yTile][xTile] > 0){
-          if (board[yTile+a][xTile+b] == board[yTile][xTile]) {
-            board[yTile+a][xTile+b] = board[yTile][xTile]*2;
-            board[yTile][xTile] = 0;
-            score = score + board[yTile+a][xTile+b];
-            moved = 1;
-          }
+  for(int i = 0; i < 4; i++){
+    for(int j = 0; j < 4; j++){
+      if(yTile + a >= 0 && yTile + a <= 3 && xTile + b >= 0 && xTile + b <= 3 && board[yTile][xTile] > 0){
+        if(board[yTile + a][xTile + b] == board[yTile][xTile]){
+          board[yTile + a][xTile + b] = board[yTile][xTile] * 2;
+          board[yTile][xTile] = 0;
+          score = score + board[yTile + a][xTile + b];
+          moved = 1;
+        }
       }
       yTile = yTile + dy;
     }
@@ -397,11 +400,11 @@ void slideTile(int p) {
   xTile = startX;
   yTile = startY;
   for(int i = 0; i < 4; i++){
-    for(int j = 0; j < 4; j ++){
-      if ((board[yTile+a][xTile+b] == 0) && (yTile + a >= 0 && yTile + a <= 3 && xTile + b >= 0 && xTile +b <= 3) && board[yTile][xTile] > 0) {
-            board[yTile+a][xTile+b] = board[yTile][xTile];
-            board[yTile][xTile] = 0;
-            moved = 1;
+    for(int j = 0; j < 4; j++){
+      if((board[yTile + a][xTile + b] == 0) && (yTile + a >= 0 && yTile + a <= 3 && xTile + b >= 0 && xTile + b <= 3) && board[yTile][xTile] > 0){
+        board[yTile + a][xTile + b] = board[yTile][xTile];
+        board[yTile][xTile] = 0;
+        moved = 1;
       }
       yTile = yTile + dy;
     }
@@ -410,23 +413,23 @@ void slideTile(int p) {
   }
 
   if(emptySpotsOnBoard()){
-    if (moved){
+    if(moved){
       createRandomTile();
     }
     drawBoard(); // Update the screen
     updateScore();
   } else{
-    PrintXY(1,1,"--You lost. Press SHIFT.", TEXT_MODE_NORMAL, TEXT_COLOR_BLACK);
-    PrintXY(1,2,"--to restart.", TEXT_MODE_NORMAL, TEXT_COLOR_BLACK);
+    PrintXY(1, 1, "--You lost. Press SHIFT.", TEXT_MODE_NORMAL, TEXT_COLOR_BLACK);
+    PrintXY(1, 2, "--to restart.", TEXT_MODE_NORMAL, TEXT_COLOR_BLACK);
   }
 }
-void restart() {
+void restart(){
   // Clear the board
   int xTile = 0;
   int yTile = 0;
   // Loop for each hole
-  while (xTile != 4) {
-    while (yTile != 4) {
+  while(xTile != 4){
+    while(yTile != 4){
       board[yTile][xTile] = 0;
       yTile = yTile + 1;
     }
@@ -445,7 +448,7 @@ void restart() {
 }
 
 // Main function
-int main() {
+int main(){
   EnableStatusArea(3); // Disable the status area
   Bdisp_EnableColor(1); // Enable 16-bit color
   srand(RTC_GetTicks()); // Init random
@@ -456,26 +459,26 @@ int main() {
   updateScore();
 
   // Loop for the keyboard
-  while (1) {
+  while(1){
     GetKey(&key);
-    switch (key) {
-      case KEY_CTRL_UP:
-        slideTile(0);
-        break;
-      case KEY_CTRL_DOWN:
-        slideTile(1);
-        break;
-      case KEY_CTRL_LEFT:
-        slideTile(2);
-        break;
-      case KEY_CTRL_RIGHT:
-        slideTile(3);
-        break;
-      case KEY_CTRL_SHIFT:
-        restart();
-        break;
-      case KEY_CTRL_EXIT:
-        return 0;
+    switch(key){
+    case KEY_CTRL_UP:
+      slideTile(0);
+      break;
+    case KEY_CTRL_DOWN:
+      slideTile(1);
+      break;
+    case KEY_CTRL_LEFT:
+      slideTile(2);
+      break;
+    case KEY_CTRL_RIGHT:
+      slideTile(3);
+      break;
+    case KEY_CTRL_SHIFT:
+      restart();
+      break;
+    case KEY_CTRL_EXIT:
+      return 0;
     }
   }
 
